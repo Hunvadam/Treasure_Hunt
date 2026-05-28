@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treasure Hunt</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1 id="game-title">Treasure Hunt</h1>
+      <div class="progress-badge">
+        <span id="unlocked-count">0</span> / <span id="total-count">?</span> unlocked
+      </div>
+    </div>
+  </header>
+
+  <section id="riddle-section">
+    <div class="riddle-inner">
+      <div class="riddle-label">&#x2728; Opening Riddle</div>
+      <p id="riddle-text"></p>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="slot-grid">
+      <!-- 13 cards injected by app.js -->
+    </div>
+  </main>
+
+  <!-- PIN entry modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="pin-modal">
+      <button class="modal-close" id="modal-close" aria-label="Close">&#x2715;</button>
+      <div class="modal-slot-label">Slot <span id="modal-slot-number">1</span></div>
+      <div class="pin-display" id="pin-display">
+        <span class="pin-dot" id="pin-dot-0"></span>
+        <span class="pin-dot" id="pin-dot-1"></span>
+        <span class="pin-dot" id="pin-dot-2"></span>
+        <span class="pin-dot" id="pin-dot-3"></span>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-digit="1">1</button>
+        <button class="key" data-digit="2">2</button>
+        <button class="key" data-digit="3">3</button>
+        <button class="key" data-digit="4">4</button>
+        <button class="key" data-digit="5">5</button>
+        <button class="key" data-digit="6">6</button>
+        <button class="key" data-digit="7">7</button>
+        <button class="key" data-digit="8">8</button>
+        <button class="key" data-digit="9">9</button>
+        <button class="key key-back" id="key-back">&#x232B;</button>
+        <button class="key" data-digit="0">0</button>
+        <button class="key key-enter" id="key-enter">&#x2713;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load QR library: try local first, fall back to CDN -->
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'lib/qrcode.min.js';
+      s.onerror = function() {
+        var fallback = document.createElement('script');
+        fallback.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        document.head.appendChild(fallback);
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

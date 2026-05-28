@@ -1,0 +1,455 @@
+/* ============================================================
+   ROOT VARIABLES & RESET
+   ============================================================ */
+:root {
+  --bg: #0d1b2a;
+  --bg-card: #1a2a3a;
+  --bg-card-hover: #1f3347;
+  --gold: #f0c040;
+  --gold-dim: #a07c1a;
+  --text: #e8dfc8;
+  --text-dim: #8a9bb0;
+  --green: #4caf7d;
+  --red: #e05555;
+  --modal-bg: #101e2c;
+  --radius: 14px;
+  --transition: 0.25s ease;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   BACKGROUND SHIMMER
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 20% 20%, rgba(240,192,64,0.05) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(76,167,125,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header {
+  position: relative;
+  z-index: 1;
+  padding: 24px 32px 16px;
+  border-bottom: 1px solid rgba(240,192,64,0.15);
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(240,192,64,0.4);
+}
+
+.progress-badge {
+  background: rgba(240,192,64,0.1);
+  border: 1px solid rgba(240,192,64,0.3);
+  color: var(--gold);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   RIDDLE SECTION
+   ============================================================ */
+#riddle-section {
+  position: relative;
+  z-index: 1;
+  padding: 28px 32px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.riddle-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  background: rgba(240,192,64,0.05);
+  border: 1px solid rgba(240,192,64,0.18);
+  border-radius: 14px;
+  padding: 22px 28px;
+  text-align: center;
+}
+
+.riddle-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+
+#riddle-text {
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  color: var(--text);
+  line-height: 1.75;
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+/* ============================================================
+   MAIN GRID
+   ============================================================ */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 32px 24px 48px;
+}
+
+.grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+/* ============================================================
+   SLOT CARDS — BASE
+   ============================================================ */
+.slot-card {
+  perspective: 800px;
+  height: 190px;
+  cursor: pointer;
+}
+
+.slot-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slot-card.revealed .slot-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* Front face */
+.slot-front,
+.slot-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.slot-front {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.slot-card:not(.revealed):hover .slot-front {
+  background: var(--bg-card-hover);
+  border-color: rgba(240,192,64,0.25);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.slot-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.slot-lock-icon {
+  font-size: 1.8rem;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.slot-hint {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Back face */
+.slot-back {
+  background: linear-gradient(135deg, #1a2e1e 0%, #0f2016 100%);
+  border: 1px solid rgba(76,167,125,0.3);
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+
+.slot-back-label {
+  font-size: 0.6rem;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.slot-qr-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-qr-container canvas,
+.slot-qr-container img {
+  border-radius: 6px;
+  display: block;
+}
+
+.slot-scan-hint {
+  font-size: 0.58rem;
+  color: rgba(76,167,125,0.7);
+  text-align: center;
+}
+
+/* ============================================================
+   CARD STATE — UNLOCKING GLOW
+   ============================================================ */
+.slot-card.unlocking .slot-front {
+  border-color: var(--gold);
+  box-shadow: 0 0 30px rgba(240,192,64,0.5), 0 0 60px rgba(240,192,64,0.2);
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes shake {
+  0%   { transform: translateX(0); }
+  15%  { transform: translateX(-8px); }
+  30%  { transform: translateX(8px); }
+  45%  { transform: translateX(-6px); }
+  60%  { transform: translateX(6px); }
+  75%  { transform: translateX(-3px); }
+  90%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+.slot-card.shake .slot-card-inner {
+  animation: shake 0.45s ease;
+}
+
+@keyframes lock-open {
+  0%   { transform: rotate(0deg) scale(1); }
+  40%  { transform: rotate(-15deg) scale(1.2); }
+  70%  { transform: rotate(10deg) scale(1.15); }
+  100% { transform: rotate(0deg) scale(1); opacity: 0.3; }
+}
+
+.slot-card.unlocking .slot-lock-icon {
+  animation: lock-open 0.5s ease forwards;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(240,192,64,0.4); }
+  50%       { box-shadow: 0 0 50px rgba(240,192,64,0.8), 0 0 80px rgba(240,192,64,0.3); }
+}
+
+.slot-card.unlocking .slot-front {
+  animation: glow-pulse 0.6s ease;
+}
+
+/* ============================================================
+   MODAL OVERLAY
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--modal-bg);
+  border: 1px solid rgba(240,192,64,0.2);
+  border-radius: 20px;
+  padding: 28px 28px 32px;
+  width: min(340px, 92vw);
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+  transform: translateY(12px);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay.active .modal {
+  transform: translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: color var(--transition), background var(--transition);
+}
+
+.modal-close:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.07);
+}
+
+.modal-slot-label {
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* PIN dots */
+.pin-display {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.pin-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(240,192,64,0.4);
+  background: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.pin-dot.filled {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.15);
+}
+
+/* Keypad */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.key {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 600;
+  padding: 16px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), transform 0.1s ease;
+  user-select: none;
+}
+
+.key:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.key:active {
+  transform: scale(0.94);
+  background: rgba(255,255,255,0.15);
+}
+
+.key-back {
+  background: rgba(224,85,85,0.1);
+  border-color: rgba(224,85,85,0.2);
+  color: var(--red);
+}
+
+.key-back:hover {
+  background: rgba(224,85,85,0.2);
+}
+
+.key-enter {
+  background: rgba(76,167,125,0.15);
+  border-color: rgba(76,167,125,0.3);
+  color: var(--green);
+}
+
+.key-enter:hover {
+  background: rgba(76,167,125,0.25);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 600px) {
+  header {
+    padding: 16px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+    padding: 0;
+  }
+  .slot-card {
+    height: 170px;
+  }
+}
+
+@media (max-width: 400px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
